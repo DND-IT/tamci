@@ -22,6 +22,11 @@ Replaces `action-releaser` (which will be renamed to `action-release`).
 | `--dry-run`         | `false`    | Calculate version + changelog without creating tag/release.         |
 | `--github-token`    | env        | Falls back to `GITHUB_TOKEN`.                                       |
 
+With `semver`, the previous version is the highest tag without a pre-release
+or build suffix: `v1.3.0-rc.1` and `v1.3.0+build.5` are ignored, both as the
+base for the next version and as changelog boundaries. `--prerelease` only
+marks the GitHub Release; the tag carries no suffix.
+
 ## Outputs
 
 `version`, `changelog`, `tag`, `release-url`, `previous-version`,
