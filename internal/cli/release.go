@@ -238,6 +238,7 @@ func handleReleasePRMerge(cfg config.Config, prClient *releasepr.Client, result 
 		if err != nil {
 			return err
 		}
+		tags = strategy.FilterTags(tags, cfg.TagPrefix, cfg.VersionStrategy)
 		vResult, err := strat.NextVersion(tags, cfg)
 		if err != nil {
 			return err
