@@ -44,6 +44,7 @@ func New(name string) (VersionStrategy, error) {
 // Version format regexes — used to validate the version part after stripping the tag prefix.
 var (
 	semverVersionRe = regexp.MustCompile(`^\d+\.\d+\.\d+`)
+	stableSemverRe  = regexp.MustCompile(`^\d+\.\d+\.\d+$`)
 	calverVersionRe = regexp.MustCompile(`^\d{4}\.\d{2}\.\d+$`)
 )
 
@@ -61,9 +62,12 @@ func IsValidVersion(strategyName, version string) bool {
 }
 
 // FilterTags returns only tags where the prefix matches AND the remainder
-// is a valid version for the strategy. This prevents cross-contamination
+// is a released version for the strategy. This prevents cross-contamination
 // in monorepos where a tag like "python-api-vgo-service-v1.13.0" could
 // match the prefix "python-api-v" but has an invalid version suffix.
+// Semver pre-release tags such as "v1.3.0-rc.1" are dropped too: git sorts
+// them above "v1.3.0", so keeping them would make a pre-release the base
+// for the next version.
 func FilterTags(tags []string, prefix, strategyName string) []string {
 	var out []string
 	for _, t := range tags {
@@ -71,23 +75,31 @@ func FilterTags(tags []string, prefix, strategyName string) []string {
 			continue
 		}
 		version := strings.TrimPrefix(t, prefix)
-		if IsValidVersion(strategyName, version) {
+		if isReleasedVersion(strategyName, version) {
 			out = append(out, t)
 		}
 	}
 	return out
 }
 
+func isReleasedVersion(strategyName, version string) bool {
+	if strategyName == "semver" {
+		return stableSemverRe.MatchString(version)
+	}
+	return IsValidVersion(strategyName, version)
+}
+
 // TagPatternRegex returns a regex suitable for git-cliff's --tag-pattern flag.
 // It scopes git-cliff's version boundary detection to only tags belonging to
 // this service/prefix, preventing it from using unrelated tags. The pattern
 // is anchored at the start so a short prefix such as "v" cannot match inside
-// another service's tag such as "go-service-v1.2.3".
+// another service's tag such as "go-service-v1.2.3". The semver pattern is
+// anchored at the end too, so pre-release tags are not version boundaries.
 func TagPatternRegex(prefix, strategyName string) string {
 	escaped := "^" + regexp.QuoteMeta(prefix)
 	switch strategyName {
 	case "semver":
-		return escaped + `\d+\.\d+\.\d+`
+		return escaped + `\d+\.\d+\.\d+$`
 	case "calver":
 		return escaped + `\d{4}\.\d{2}\.\d+`
 	default:

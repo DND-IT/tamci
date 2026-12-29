@@ -178,6 +178,13 @@ func TestFilterTags(t *testing.T) {
 			want:     []string{"ts-spa-2026.03.4"},
 		},
 		{
+			name:     "semver drops pre-release tags",
+			tags:     []string{"v1.3.0-my-branch.1", "v1.3.0", "v1.3.0-rc.1", "v1.2.0", "v1.2.0+build.5"},
+			prefix:   "v",
+			strategy: "semver",
+			want:     []string{"v1.3.0", "v1.2.0"},
+		},
+		{
 			name:     "returns nil when no tags match",
 			tags:     []string{"go-service-v1.13.0"},
 			prefix:   "python-api-v",
@@ -206,9 +213,9 @@ func TestTagPatternRegex(t *testing.T) {
 		strategy string
 		wantRe   string
 	}{
-		{"python-api-v", "semver", `^python-api-v\d+\.\d+\.\d+`},
-		{"v", "semver", `^v\d+\.\d+\.\d+`},
-		{"", "semver", `^\d+\.\d+\.\d+`},
+		{"python-api-v", "semver", `^python-api-v\d+\.\d+\.\d+$`},
+		{"v", "semver", `^v\d+\.\d+\.\d+$`},
+		{"", "semver", `^\d+\.\d+\.\d+$`},
 		{"ts-spa-", "calver", `^ts-spa-\d{4}\.\d{2}\.\d+`},
 		{"", "calver", `^\d{4}\.\d{2}\.\d+`},
 	}
@@ -265,5 +272,8 @@ func TestTagPatternRegex_DoesNotMatchForeignPrefix(t *testing.T) {
 	}
 	if !re.MatchString("v0.2.1") {
 		t.Fatal("pattern for prefix v must match v0.2.1")
+	}
+	if re.MatchString("v0.3.0-rc.1") {
+		t.Fatal("pattern for prefix v must not match pre-release v0.3.0-rc.1")
 	}
 }
