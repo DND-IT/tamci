@@ -77,7 +77,6 @@ tamci/
 ├── docs/                     # TechDocs source (mkdocs + techdocs-core)
 ├── actions/                  # one action.yaml per subcommand (uses: DND-IT/tamci/actions/<name>)
 ├── action.yaml               # top-level wrapper action
-├── catalog-info.yaml         # Backstage catalog entry
 ├── mkdocs.yaml               # TechDocs config
 ├── Dockerfile                # multi-stage build, ENTRYPOINT /tamci
 └── go.mod
@@ -91,7 +90,7 @@ go build ./cmd/tamci          # build the binary
 docker build -t tamci:dev .   # build the image
 ```
 
-For deeper documentation see [/docs](docs/index.md) (rendered by Backstage TechDocs).
+For deeper documentation see [/docs](docs/index.md).
 
 ## License
 
